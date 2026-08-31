@@ -1,17 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, Monitor, Moon, SunMedium } from 'lucide-react';
+import { ArrowLeft, Languages, Monitor, Moon, SunMedium } from 'lucide-react';
+import { useLocale } from '@/components/LocaleProvider';
 import { ThemeMode, useTheme } from '@/components/ThemeProvider';
+import { LOCALE_OPTIONS, type Locale } from '@/lib/i18n';
 import styles from './page.module.css';
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
+  const { locale, setLocale, t } = useLocale();
 
   const themeOptions: Array<{ value: ThemeMode; label: string; description: string; icon: React.ReactNode }> = [
-    { value: 'light', label: 'Sáng', description: 'Giao diện sáng', icon: <SunMedium size={18} /> },
-    { value: 'dark', label: 'Tối', description: 'Giao diện tối', icon: <Moon size={18} /> },
-    { value: 'system', label: 'Hệ thống', description: 'Theo cài đặt hệ thống', icon: <Monitor size={18} /> },
+    { value: 'light', label: t('settings.theme.light'), description: t('settings.theme.lightDesc'), icon: <SunMedium size={18} /> },
+    { value: 'dark', label: t('settings.theme.dark'), description: t('settings.theme.darkDesc'), icon: <Moon size={18} /> },
+    { value: 'system', label: t('settings.theme.system'), description: t('settings.theme.systemDesc'), icon: <Monitor size={18} /> },
   ];
 
   return (
@@ -20,12 +23,12 @@ export default function SettingsPage() {
         <div className="container">
           <div className={styles.headerInner}>
             <div className={styles.titleWrap}>
-              <Link href="/" className={styles.backLink} aria-label="Về trang chủ">
+              <Link href="/" className={styles.backLink} aria-label={t('common.back')}>
                 <ArrowLeft size={18} />
               </Link>
               <div>
-                <p className={styles.eyebrow}>Tùy chỉnh</p>
-                <h1 className={styles.title}>Cài đặt</h1>
+                <p className={styles.eyebrow}>{t('settings.eyebrow')}</p>
+                <h1 className={styles.title}>{t('settings.title')}</h1>
               </div>
             </div>
           </div>
@@ -35,8 +38,29 @@ export default function SettingsPage() {
       <main className="container">
         <section className={styles.card}>
           <div className={styles.sectionHead}>
-            <h2>Chủ đề</h2>
-            <p>Chọn giao diện phù hợp với bạn.</p>
+            <h2>{t('settings.languageLabel')}</h2>
+            <p>{t('settings.languageDescription')}</p>
+          </div>
+
+          <div className={styles.optionList} style={{ marginBottom: 28 }}>
+            <label className={styles.languageSelectorWrap}>
+              <span className={styles.optionIcon}><Languages size={18} /></span>
+              <select
+                className={styles.languageSelect}
+                value={locale}
+                onChange={(event) => setLocale(event.target.value as Locale)}
+                aria-label={t('settings.languageLabel')}
+              >
+                {LOCALE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className={styles.sectionHead}>
+            <h2>{t('settings.themeTitle')}</h2>
+            <p>{t('settings.themeDescription')}</p>
           </div>
 
           <div className={styles.optionList}>

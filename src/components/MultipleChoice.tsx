@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { Check, X } from 'lucide-react';
+import { useTranslation } from '@/components/LocaleProvider';
 import { IWord } from '@/types';
 import styles from './MultipleChoice.module.css';
 
@@ -28,6 +29,7 @@ const shuffleWithSeed = (items: string[], seed: string) => {
 };
 
 export default function MultipleChoice({ word, allWords, onAnswer }: Props) {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<string | null>(null);
   const [answered, setAnswered] = useState(false);
 
@@ -40,11 +42,11 @@ export default function MultipleChoice({ word, allWords, onAnswer }: Props) {
       .slice(0, 3);
 
     while (uniqueDistractors.length < 3) {
-      uniqueDistractors.push(`Định nghĩa giả lập ${uniqueDistractors.length + 1}`);
+      uniqueDistractors.push(t('quiz.fakeMeaning', { index: uniqueDistractors.length + 1 }));
     }
 
     return shuffleWithSeed([...uniqueDistractors, word.meaning], `${word._id}-choices`);
-  }, [word, allWords]);
+  }, [word, allWords, t]);
 
   const handleSelect = (option: string) => {
     if (answered) return;
@@ -57,7 +59,7 @@ export default function MultipleChoice({ word, allWords, onAnswer }: Props) {
   return (
     <div className={styles.container}>
       <div className={styles.wordCard}>
-        <p className={styles.prompt}>Nghĩa của từ này là gì?</p>
+        <p className={styles.prompt}>{t('review.multipleChoicePrompt')}</p>
         <h2 className={styles.word}>{word.word}</h2>
         <span className={`badge badge-${word.partOfSpeech}`}>{word.partOfSpeech}</span>
         {word.image && (

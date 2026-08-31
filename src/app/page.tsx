@@ -3,10 +3,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, FolderArchive, FolderOpen, FolderPlus, PencilLine, Settings, Trash2, XCircle } from 'lucide-react';
+import { useTranslation } from '@/components/LocaleProvider';
 import { IFolder } from '@/types';
 import styles from './page.module.css';
 
 export default function HomePage() {
+  const { t } = useTranslation();
   const [folders, setFolders] = useState<IFolder[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -18,10 +20,10 @@ export default function HomePage() {
   const [wordCounts, setWordCounts] = useState<Record<string, number>>({});
   const [incorrectCounts, setIncorrectCounts] = useState<Record<string, number>>({});
 
-  const showToast = (msg: string, type: 'success' | 'error') => {
-    setToast({ msg, type });
+  const showToast = useCallback((msgKey: string, type: 'success' | 'error') => {
+    setToast({ msg: t(msgKey), type });
     setTimeout(() => setToast(null), 3000);
-  };
+  },[t])
 
   const fetchFolders = useCallback(async () => {
     setLoading(true);
@@ -31,11 +33,11 @@ export default function HomePage() {
       setFolders(data);
     } catch (err) {
       console.error(err);
-      showToast('Không thể kết nối đến cơ sở dữ liệu local.', 'error');
+      showToast('home.toastFetchError', 'error');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [ showToast]);
 
   const fetchCounts = useCallback(async (folderList: IFolder[]) => {
     const counts: Record<string, number> = {};
@@ -93,11 +95,11 @@ export default function HomePage() {
     try {
       await fetch(`/api/folders/${deleteTarget.id}`, { method: 'DELETE' });
       setDeleteTarget(null);
-      showToast('Đã xóa thư mục thành công', 'success');
+      showToast('home.toastDelete', 'success');
       void fetchFolders();
     } catch {
       setDeleteTarget(null);
-      showToast('Lỗi khi xóa thư mục', 'error');
+      showToast('home.toastDeleteError', 'error');
     }
   };
 
@@ -112,19 +114,19 @@ export default function HomePage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: folderName }),
         });
-        showToast('Đã cập nhật tên thư mục', 'success');
+        showToast('home.toastUpdate', 'success');
       } else {
         await fetch('/api/folders', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: folderName }),
         });
-        showToast('Đã tạo thư mục mới thành công!', 'success');
+        showToast('home.toastCreate', 'success');
       }
       setShowModal(false);
       void fetchFolders();
     } catch {
-      showToast('Có lỗi xảy ra, vui lòng thử lại', 'error');
+      showToast('home.toastSaveError', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -138,14 +140,14 @@ export default function HomePage() {
             <div className={styles.logo}>
               <div>
                 <h1 className={styles.logoTitle}>VocabVault</h1>
-                <p className={styles.logoSub}>Ghi chú từ vựng thông minh</p>
+                <p className={styles.logoSub}>{t('home.logoSubtitle')}</p>
               </div>
             </div>
             <div className={styles.headerActions}>
               <button className="btn-primary" onClick={openCreate}>
-                <FolderPlus size={16} /> Tạo thư mục
+                <FolderPlus size={16} /> {t('home.createFolder')}
               </button>
-              <Link href="/settings" className={styles.settingsButton} aria-label="Mở cài đặt">
+              <Link href="/settings" className={styles.settingsButton} aria-label={t('home.settings')}>
                 <Settings size={18} />
               </Link>
             </div>
@@ -155,22 +157,22 @@ export default function HomePage() {
 
       <main className="container">
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>Thư mục của tôi</h2>
-          <p className={styles.sectionSub}>{folders.length} thư mục</p>
+          <h2 className={styles.sectionTitle}>{t('home.myFolders')}</h2>
+          <p className={styles.sectionSub}>{t('home.folderCount', { count: folders.length })}</p>
         </div>
 
         {loading ? (
           <div className={styles.loadingState}>
             <div className="loading-spinner" />
-            <p>Đang tải dữ liệu...</p>
+            <p>{t('home.loading')}</p>
           </div>
         ) : folders.length === 0 ? (
           <div className={styles.emptyState}>
             <div className={styles.emptyIcon}><FolderArchive size={56} /></div>
-            <h3>Chưa có thư mục nào</h3>
-            <p>Hãy tạo folder đầu tiên để bắt đầu học từ vựng.</p>
+            <h3>{t('home.emptyTitle')}</h3>
+            <p>{t('home.emptyDescription')}</p>
             <button className="btn-primary" onClick={openCreate}>
-              <FolderPlus size={16} /> Tạo thư mục
+              <FolderPlus size={16} /> {t('home.createFolder')}
             </button>
           </div>
         ) : (
@@ -180,10 +182,10 @@ export default function HomePage() {
                 <div className={styles.cardTop}>
                   <div className={styles.cardIcon}><FolderOpen size={28} /></div>
                   <div className={styles.cardActions}>
-                    <button className={styles.iconBtn} onClick={(e) => openEdit(e, folder)} title="Sửa">
+                    <button className={styles.iconBtn} onClick={(e) => openEdit(e, folder)} title={t('home.edit')}>
                       <PencilLine size={14} />
                     </button>
-                    <button className={styles.iconBtnDanger} onClick={(e) => handleDeleteClick(e, folder)} title="Xóa">
+                    <button className={styles.iconBtnDanger} onClick={(e) => handleDeleteClick(e, folder)} title={t('home.delete')}>
                       <Trash2 size={14} />
                     </button>
                   </div>
@@ -192,12 +194,12 @@ export default function HomePage() {
                 <div className={styles.cardStats}>
                   <span className={styles.stat}>
                     <span className={styles.statNum}>{wordCounts[folder._id] ?? '0'}</span>
-                    <span className={styles.statLabel}>từ</span>
+                    <span className={styles.statLabel}>{t('home.words')}</span>
                   </span>
                   {(incorrectCounts[folder._id] ?? 0) > 0 && (
                     <span className={`${styles.stat} ${styles.statIncorrect}`}>
                       <span className={styles.statNum}>{incorrectCounts[folder._id]}</span>
-                      <span className={styles.statLabel}>cần ôn</span>
+                      <span className={styles.statLabel}>{t('home.needReview')}</span>
                     </span>
                   )}
                 </div>
@@ -211,23 +213,23 @@ export default function HomePage() {
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <h2>{editingFolder ? 'Sửa thư mục' : 'Tạo thư mục mới'}</h2>
+            <h2>{editingFolder ? t('home.modalEditTitle') : t('home.modalCreateTitle')}</h2>
             <form onSubmit={handleSubmit}>
               <div className="form-group" style={{ marginBottom: 24 }}>
-                <label>Tên thư mục</label>
+                <label>{t('home.folderName')}</label>
                 <input
                   className="form-control"
                   value={folderName}
                   onChange={(e) => setFolderName(e.target.value)}
-                  placeholder="Ví dụ: Từ vựng IELTS, Tiếng Anh giao tiếp..."
+                  placeholder={t('home.folderPlaceholder')}
                   autoFocus
                   required
                 />
               </div>
               <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
-                <button type="button" className="btn-secondary" onClick={() => setShowModal(false)}>Hủy</button>
+                <button type="button" className="btn-secondary" onClick={() => setShowModal(false)}>{t('common.cancel')}</button>
                 <button type="submit" className="btn-primary" disabled={submitting || !folderName.trim()}>
-                  {submitting ? '...' : (editingFolder ? 'Cập nhật' : 'Tạo')}
+                  {submitting ? '...' : (editingFolder ? t('common.update') : t('common.create'))}
                 </button>
               </div>
             </form>
@@ -241,14 +243,14 @@ export default function HomePage() {
             <div className="confirm-icon">
               <Trash2 size={24} />
             </div>
-            <h2>Xóa thư mục</h2>
-            <p>Bạn đang xóa thư mục <strong>{deleteTarget.name}</strong>. Tất cả từ vựng bên trong sẽ bị xóa vĩnh viễn.</p>
+            <h2>{t('home.confirmDeleteTitle')}</h2>
+            <p dangerouslySetInnerHTML={{ __html: t('home.confirmDeleteText', { name: deleteTarget.name }) }} />
             <div className="confirm-actions">
               <button type="button" className="btn-secondary" onClick={() => setDeleteTarget(null)}>
-                Hủy
+                {t('common.cancel')}
               </button>
               <button type="button" className="btn-danger" onClick={confirmDeleteFolder}>
-                Xóa thư mục
+                {t('home.deleteFolder')}
               </button>
             </div>
           </div>

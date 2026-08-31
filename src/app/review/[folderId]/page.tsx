@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { AlertTriangle, BookOpenCheck, CheckCircle2, CirclePlay, RefreshCcw, Sparkles, Target, Trophy, X } from 'lucide-react';
+import { useTranslation } from '@/components/LocaleProvider';
 import { IWord } from '@/types';
 import MultipleChoice from '@/components/MultipleChoice';
 import FlashcardReview from '@/components/FlashcardReview';
@@ -31,6 +32,7 @@ export default function ReviewPage() {
   const searchParams = useSearchParams();
   const folderId = params.folderId as string;
   const mode = (searchParams.get('mode') || 'all') as 'all' | 'incorrect';
+  const { t } = useTranslation();
 
   const [words, setWords] = useState<IWord[]>([]);
   const [allWords, setAllWords] = useState<IWord[]>([]);
@@ -142,7 +144,7 @@ export default function ReviewPage() {
   if (loading) return (
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', flexDirection: 'column', gap: 16 }}>
       <div className="loading-spinner" />
-      <p style={{ color: 'var(--text-muted)' }}>Đang chuẩn bị phiên ôn tập...</p>
+      <p style={{ color: 'var(--text-muted)' }}>{t('review.preparing')}</p>
     </div>
   );
 
@@ -150,9 +152,9 @@ export default function ReviewPage() {
     return (
       <div className={styles.errorPage}>
         <div className={styles.errorIcon}><AlertTriangle size={48} /></div>
-        <h2>Không đủ từ vựng</h2>
-        <p>Bạn cần thêm ít nhất 4 từ vựng trong thư mục này để có thể thực hành.</p>
-        <Link href={`/folder/${folderId}`} className="btn-primary">Quay lại thư mục</Link>
+        <h2>{t('review.notEnough')}</h2>
+        <p>{t('review.notEnoughText')}</p>
+        <Link href={`/folder/${folderId}`} className="btn-primary">{t('review.backToFolder')}</Link>
       </div>
     );
   }
@@ -161,9 +163,9 @@ export default function ReviewPage() {
     return (
       <div className={styles.errorPage}>
         <div className={styles.errorIcon}><CheckCircle2 size={48} /></div>
-        <h2>Chúc mừng!</h2>
-        <p>Thư mục này hiện không có từ nào bị sai.</p>
-        <Link href={`/folder/${folderId}`} className="btn-primary">Quay lại</Link>
+        <h2>{t('review.allZeroTitle')}</h2>
+        <p>{t('review.allZeroText')}</p>
+        <Link href={`/folder/${folderId}`} className="btn-primary">{t('review.back')}</Link>
       </div>
     );
   }
@@ -177,12 +179,12 @@ export default function ReviewPage() {
       <div className={styles.resultPage}>
         <div className={styles.resultCard}>
           <div className={styles.resultEmoji}>{pct >= 80 ? <Trophy size={52} /> : pct >= 50 ? <Target size={52} /> : <BookOpenCheck size={52} />}</div>
-          <h2 className={styles.resultTitle}>Hoàn thành ôn tập!</h2>
+          <h2 className={styles.resultTitle}>{t('review.finished')}</h2>
           <div className={styles.scoreCard}>
             <span className={styles.scoreNum}>{pct}%</span>
-            <span className={styles.scoreLabel}>Chính xác</span>
+            <span className={styles.scoreLabel}>{t('review.accuracy')}</span>
           </div>
-          <div className={styles.scoreSub}>Đúng {correct} / {total} câu</div>
+          <div className={styles.scoreSub}>{t('review.correctOf', { correct, total })}</div>
           
           <div className={styles.resultList}>
             {results.map((r, i) => (
@@ -194,7 +196,7 @@ export default function ReviewPage() {
           </div>
           
           <div className={styles.resultActions}>
-            <Link href={`/folder/${folderId}`} className="btn-secondary">Về thư mục</Link>
+            <Link href={`/folder/${folderId}`} className="btn-secondary">{t('review.backToFolderShort')}</Link>
             <button className="btn-primary" onClick={() => {
               setFinished(false);
               setResults([]);
@@ -203,7 +205,7 @@ export default function ReviewPage() {
               setQueue(shuffled);
               setupReviewQueue(shuffled);
             }}>
-              <RefreshCcw size={16} /> Ôn tập lại
+              <RefreshCcw size={16} /> {t('review.reviewAgain')}
             </button>
           </div>
         </div>
@@ -216,23 +218,22 @@ export default function ReviewPage() {
 
   return (
     <div className={styles.page}>
-      {/* Top Bar */}
       <div className={styles.topBar}>
-        <Link href={`/folder/${folderId}`} className={styles.exitBtn}><X size={15} /> Thoát</Link>
+        <Link href={`/folder/${folderId}`} className={styles.exitBtn}><X size={15} /> {t('review.exit')}</Link>
         <div className={styles.progressWrapper}>
           <div className={styles.progressBar}>
             <div className={styles.progressFill} style={{ width: `${progress}%` }} />
           </div>
           <span className={styles.progressText}>{currentIndex} / {queue.length}</span>
         </div>
-        <div className={styles.modeTag}>{mode === 'incorrect' ? <><Sparkles size={14} /> Ôn từ sai</> : <><CirclePlay size={14} /> Thực hành</>}</div>
+        <div className={styles.modeTag}>{mode === 'incorrect' ? <><Sparkles size={14} /> {t('review.incorrectMode')}</> : <><CirclePlay size={14} /> {t('review.practiceMode')}</>}</div>
       </div>
 
       <main className={styles.main}>
         <div className={styles.typeLabel}>
-          {reviewType === 'multiple-choice' && <><Target size={14} /> Trắc nghiệm</>}
-          {reviewType === 'flashcard' && <><BookOpenCheck size={14} /> Flashcard (Thẻ ghi nhớ)</>}
-          {reviewType === 'matching' && <><Sparkles size={14} /> Matching (Nối từ)</>}
+          {reviewType === 'multiple-choice' && <><Target size={14} /> {t('review.modeLabel')}</>}
+          {reviewType === 'flashcard' && <><BookOpenCheck size={14} /> {t('review.flashcard')}</>}
+          {reviewType === 'matching' && <><Sparkles size={14} /> {t('review.matching')}</>}
         </div>
 
         {reviewType === 'multiple-choice' && currentWord && (

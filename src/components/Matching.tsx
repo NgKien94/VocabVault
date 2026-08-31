@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { Check } from 'lucide-react';
+import { useTranslation } from '@/components/LocaleProvider';
 import { IWord } from '@/types';
 import styles from './Matching.module.css';
 
@@ -18,6 +19,7 @@ type MatchItem = {
 };
 
 export default function Matching({ words, onComplete }: Props) {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<MatchItem | null>(null);
   const [matched, setMatched] = useState<Set<string>>(new Set());
   const [wrongPair, setWrongPair] = useState<string[]>([]);
@@ -48,7 +50,6 @@ export default function Matching({ words, onComplete }: Props) {
       return;
     }
 
-    // If matching two words or two meanings, just select the new one
     if (selected.type === item.type) {
       setSelected(item);
       return;
@@ -71,8 +72,6 @@ export default function Matching({ words, onComplete }: Props) {
       }
     } else {
       setWrongPair([selected.id, item.id]);
-      
-      // Update result as incorrect if selected incorrectly
       const alreadyTracked = results.some(r => r.wordId === wordId);
       const newResults = alreadyTracked 
         ? results.map(r => r.wordId === wordId ? { wordId, correct: false } : r)
@@ -96,10 +95,10 @@ export default function Matching({ words, onComplete }: Props) {
 
   return (
     <div className={styles.container}>
-      <p className={styles.instructions}>Hãy ghép nối từ gốc ở cột trái với nghĩa Tiếng Việt tương ứng ở cột phải</p>
+      <p className={styles.instructions}>{t('review.matchingPrompt')}</p>
       <div className={styles.grid}>
         <div className={styles.column}>
-          <p className={styles.colLabel}>Từ gốc</p>
+          <p className={styles.colLabel}>{t('review.matchingWordColumn')}</p>
           {shuffledWords.map(item => (
             <button 
               key={item.id} 
@@ -113,7 +112,7 @@ export default function Matching({ words, onComplete }: Props) {
           ))}
         </div>
         <div className={styles.column}>
-          <p className={styles.colLabel}>Nghĩa Tiếng Việt</p>
+          <p className={styles.colLabel}>{t('review.matchingMeaningColumn')}</p>
           {shuffledMeanings.map(item => (
             <button 
               key={item.id} 
@@ -127,7 +126,7 @@ export default function Matching({ words, onComplete }: Props) {
           ))}
         </div>
       </div>
-      <p className={styles.progress}>Đã nối {matched.size} / {words.length} cặp</p>
+      <p className={styles.progress}>{t('review.matchingProgress', { matched: matched.size, total: words.length })}</p>
     </div>
   );
 }

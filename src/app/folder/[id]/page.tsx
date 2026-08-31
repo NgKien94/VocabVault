@@ -5,19 +5,9 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, BrainCircuit, CheckCircle2, ChevronDown, ClipboardPaste, NotebookPen, PencilLine, Plus, PlusCircle, Sparkles, Trash2, X, XCircle } from 'lucide-react';
+import { useTranslation } from '@/components/LocaleProvider';
 import { IFolder, IWord } from '@/types';
 import styles from './page.module.css';
-
-const POS_OPTIONS = [
-  { value: 'noun', label: 'Noun (Danh từ)' },
-  { value: 'verb', label: 'Verb (Động từ)' },
-  { value: 'adjective', label: 'Adjective (Tính từ)' },
-  { value: 'adverb', label: 'Adverb (Trạng từ)' },
-  { value: 'preposition', label: 'Preposition (Giới từ)' },
-  { value: 'conjunction', label: 'Conjunction (Liên từ)' },
-  { value: 'interjection', label: 'Interjection (Thán từ)' },
-  { value: 'other', label: 'Other (Khác)' }
-];
 
 const DEFAULT_FORM = {
   word: '',
@@ -31,6 +21,18 @@ export default function FolderPage() {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
+  const { t } = useTranslation();
+
+  const POS_OPTIONS = [
+    { value: 'noun', label: t('folder.pos.noun') },
+    { value: 'verb', label: t('folder.pos.verb') },
+    { value: 'adjective', label: t('folder.pos.adjective') },
+    { value: 'adverb', label: t('folder.pos.adverb') },
+    { value: 'preposition', label: t('folder.pos.preposition') },
+    { value: 'conjunction', label: t('folder.pos.conjunction') },
+    { value: 'interjection', label: t('folder.pos.interjection') },
+    { value: 'other', label: t('folder.pos.other') }
+  ];
 
   const [folder, setFolder] = useState<IFolder | null>(null);
   const [words, setWords] = useState<IWord[]>([]);
@@ -69,11 +71,11 @@ export default function FolderPage() {
       setWords(wordsData);
     } catch (err) {
       console.error(err);
-      showToast('Lỗi khi tải dữ liệu từ vựng.', 'error');
+      showToast(t('folder.toastLoadError'), 'error');
     } finally {
       setLoading(false);
     }
-  }, [id, router]);
+  }, [id, router, t]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -124,11 +126,11 @@ export default function FolderPage() {
     try {
       await fetch(`/api/words/${deleteTarget.id}`, { method: 'DELETE' });
       setDeleteTarget(null);
-      showToast('Đã xóa từ vựng', 'success');
+      showToast(t('folder.toastDeleteSuccess'), 'success');
       void fetchData();
     } catch {
       setDeleteTarget(null);
-      showToast('Lỗi khi xóa từ vựng', 'error');
+      showToast(t('folder.toastDeleteError'), 'error');
     }
   };
 
@@ -149,7 +151,7 @@ export default function FolderPage() {
           reader.onload = (ev) => {
             setForm(f => ({ ...f, imageUrl: ev.target?.result as string }));
             setPasteError('');
-            showToast('Đã dán ảnh từ clipboard!', 'success');
+            showToast(t('folder.pasteSuccess'), 'success');
           };
           reader.readAsDataURL(file);
           return;
@@ -157,14 +159,14 @@ export default function FolderPage() {
       }
     }
     if (!foundImage) {
-      setPasteError('Không tìm thấy hình ảnh trong clipboard. Hãy chụp hoặc copy một bức ảnh trước.');
+      setPasteError(t('folder.pasteNoImage'));
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.word.trim() || !form.meaning.trim()) {
-      showToast('Vui lòng điền đầy đủ các trường bắt buộc', 'error');
+      showToast(t('folder.toastRequired'), 'error');
       return;
     }
     setSubmitting(true);
@@ -183,19 +185,19 @@ export default function FolderPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
-        showToast('Đã cập nhật từ vựng!', 'success');
+        showToast(t('folder.toastUpdated'), 'success');
       } else {
         await fetch('/api/words', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
-        showToast('Đã thêm từ vựng mới!', 'success');
+        showToast(t('folder.toastSaved'), 'success');
       }
       setShowModal(false);
       void fetchData();
     } catch {
-      showToast('Lỗi khi lưu từ vựng', 'error');
+      showToast(t('folder.toastSaveError'), 'error');
     } finally {
       setSubmitting(false);
     }
@@ -217,7 +219,7 @@ export default function FolderPage() {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', flexDirection: 'column', gap: 16 }}>
         <div className="loading-spinner" />
-        <p style={{ color: 'var(--text-muted)' }}>Đang tải từ vựng...</p>
+        <p style={{ color: 'var(--text-muted)' }}>{t('folder.loading')}</p>
       </div>
     );
   }
@@ -228,11 +230,11 @@ export default function FolderPage() {
         <div className="container">
           <div className={styles.headerInner}>
             <div className={styles.headerLeft}>
-              <Link href="/" className={styles.backBtn}><ArrowLeft size={16} /> Quay lại</Link>
+              <Link href="/" className={styles.backBtn}><ArrowLeft size={16} /> {t('folder.back')}</Link>
               <div>
                 <h1 className={styles.folderTitle}>{folder?.name}</h1>
                 <p className={styles.folderSub}>
-                  {words.length} từ vựng {incorrectCount > 0 ? `· ${incorrectCount} từ sai cần ôn` : ''}
+                  {t('folder.wordCount', { count: words.length })}{incorrectCount > 0 ? ` · ${t('folder.needReviewCount', { count: incorrectCount })}` : ''}
                 </p>
               </div>
             </div>
@@ -240,17 +242,17 @@ export default function FolderPage() {
               {words.length >= 4 ? (
                 <>
                   <Link href={`/review/${id}?mode=all`} className="btn-secondary">
-                    <BrainCircuit size={16} /> Ôn tập (Ngẫu nhiên)
+                    <BrainCircuit size={16} /> {t('folder.reviewRandom')}
                   </Link>
                   {incorrectCount > 0 && (
                     <Link href={`/review/${id}?mode=incorrect`} className={styles.btnIncorrect}>
-                      <Sparkles size={16} /> Ôn từ sai ({incorrectCount})
+                      <Sparkles size={16} /> {t('folder.reviewIncorrect')} ({incorrectCount})
                     </Link>
                   )}
                 </>
               ) : null}
               <button className="btn-primary" onClick={openCreate}>
-                <Plus size={16} /> Thêm từ
+                <Plus size={16} /> {t('folder.addWord')}
               </button>
             </div>
           </div>
@@ -261,17 +263,17 @@ export default function FolderPage() {
         {words.length === 0 ? (
           <div className={styles.emptyState}>
             <div className={styles.emptyIcon}><NotebookPen size={52} /></div>
-            <h3>Thư mục chưa có từ vựng</h3>
-            <p>Hãy bắt đầu tạo những từ vựng đầu tiên của bạn!</p>
+            <h3>{t('folder.emptyTitle')}</h3>
+            <p>{t('folder.emptyDescription')}</p>
             <button className="btn-primary" onClick={openCreate}>
-              <PlusCircle size={16} /> Thêm từ đầu tiên
+              <PlusCircle size={16} /> {t('folder.firstWord')}
             </button>
           </div>
         ) : (
           <>
             {words.length < 4 && (
               <div className={styles.warningBanner}>
-                <AlertTriangle size={16} /> Bạn cần thêm ít nhất 4 từ vựng để mở khóa chế độ Ôn tập.
+                <AlertTriangle size={16} /> {t('folder.warningNeedWords')}
               </div>
             )}
             <div className={styles.cardGrid}>
@@ -284,15 +286,15 @@ export default function FolderPage() {
                   <div className={styles.flashcardInner}>
                     <div className={styles.flashcardFront}>
                       {word.isIncorrect && (
-                        <span className={styles.incorrectDot} title="Từ này trả lời sai lần trước!">!</span>
+                        <span className={styles.incorrectDot} title={t('folder.incorrectBadge')}>!</span>
                       )}
                       <div className={styles.wordText}>{word.word}</div>
-                      <p className={styles.flipHint}>Bấm để xem nghĩa</p>
+                      <p className={styles.flipHint}>{t('folder.flipHint')}</p>
                       <div className={styles.cardActions} onClick={(e) => e.stopPropagation()}>
-                        <button className={styles.iconBtn} onClick={(e) => openEdit(e, word)} title="Sửa">
+                        <button className={styles.iconBtn} onClick={(e) => openEdit(e, word)} title={t('folder.edit')}>
                           <PencilLine size={14} />
                         </button>
-                        <button className={styles.iconBtnDanger} onClick={(e) => handleDeleteClick(e, word)} title="Xóa">
+                        <button className={styles.iconBtnDanger} onClick={(e) => handleDeleteClick(e, word)} title={t('folder.delete')}>
                           <Trash2 size={14} />
                         </button>
                       </div>
@@ -301,7 +303,7 @@ export default function FolderPage() {
                     <div className={styles.flashcardBack}>
                       <div className={styles.cardBackTop}>
                         <span className={`badge badge-${word.partOfSpeech}`}>{word.partOfSpeech}</span>
-                        {word.isIncorrect && <span className={styles.incorrectText}>Sai</span>}
+                        {word.isIncorrect && <span className={styles.incorrectText}>{t('folder.incorrect')}</span>}
                       </div>
 
                       {word.image && (
@@ -320,12 +322,12 @@ export default function FolderPage() {
                         </div>
                       )}
 
-                      <p className={styles.flipHintBack}>Bấm để xem từ gốc</p>
+                      <p className={styles.flipHintBack}>{t('folder.flipBackHint')}</p>
                       <div className={styles.cardActions} onClick={(e) => e.stopPropagation()}>
-                        <button className={styles.iconBtn} onClick={(e) => openEdit(e, word)} title="Sửa">
+                        <button className={styles.iconBtn} onClick={(e) => openEdit(e, word)} title={t('folder.edit')}>
                           <PencilLine size={14} />
                         </button>
-                        <button className={styles.iconBtnDanger} onClick={(e) => handleDeleteClick(e, word)} title="Xóa">
+                        <button className={styles.iconBtnDanger} onClick={(e) => handleDeleteClick(e, word)} title={t('folder.delete')}>
                           <Trash2 size={14} />
                         </button>
                       </div>
@@ -341,22 +343,22 @@ export default function FolderPage() {
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <h2>{editingWord ? 'Chỉnh sửa từ' : 'Thêm từ mới'}</h2>
+            <h2>{editingWord ? t('folder.modalEditTitle') : t('folder.modalAddTitle')}</h2>
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div className={styles.formRow}>
                 <div className="form-group" style={{ flex: 2 }}>
-                  <label>Từ vựng *</label>
+                  <label>{t('folder.fieldWord')} *</label>
                   <input 
                     className="form-control" 
                     value={form.word} 
                     onChange={e => setForm(f => ({ ...f, word: e.target.value }))} 
-                    placeholder="Ví dụ: serendipity" 
+                    placeholder={t('folder.wordPlaceholder')} 
                     required 
                     autoFocus
                   />
                 </div>
                 <div className="form-group" style={{ flex: 1 }}>
-                  <label>Loại từ *</label>
+                  <label>{t('folder.fieldPartOfSpeech')} *</label>
                   <div ref={posMenuRef} className={styles.partOfSpeechSelectWrap}>
                     <button
                       type="button"
@@ -370,7 +372,7 @@ export default function FolderPage() {
                     </button>
 
                     {isPosMenuOpen && (
-                      <div className={styles.posDropdown} role="listbox" aria-label="Chọn loại từ">
+                      <div className={styles.posDropdown} role="listbox" aria-label={t('folder.fieldPartOfSpeech')}>
                         {POS_OPTIONS.map(option => (
                           <button
                             key={option.value}
@@ -393,28 +395,28 @@ export default function FolderPage() {
               </div>
 
               <div className="form-group">
-                <label>Nghĩa tiếng Việt *</label>
+                <label>{t('folder.fieldMeaning')} *</label>
                 <input 
                   className="form-control" 
                   value={form.meaning} 
                   onChange={e => setForm(f => ({ ...f, meaning: e.target.value }))} 
-                  placeholder="Ví dụ: sự tình cờ may mắn" 
+                  placeholder={t('folder.meaningPlaceholder')} 
                   required 
                 />
               </div>
 
               <div className="form-group">
-                <label>Đường dẫn ảnh minh họa (URL)</label>
+                <label>{t('folder.fieldImage')}</label>
                 <input 
                   className="form-control" 
                   value={form.imageUrl} 
                   onChange={e => setForm(f => ({ ...f, imageUrl: e.target.value }))} 
-                  placeholder="https://example.com/image.jpg..." 
+                  placeholder={t('folder.imagePlaceholder')} 
                 />
               </div>
 
               <div className="form-group">
-                <label>Hoặc dán ảnh trực tiếp vào đây</label>
+                <label>{t('folder.fieldImagePaste')}</label>
                 <div
                   ref={pasteAreaRef}
                   className={styles.pasteArea}
@@ -425,25 +427,25 @@ export default function FolderPage() {
                     <div className={styles.previewImageContainer}>
                       <img src={form.imageUrl} alt="preview" className={styles.previewImage} />
                       <button type="button" className={styles.removeImageBtn} onClick={() => setForm(f => ({ ...f, imageUrl: '' }))}>
-                        <X size={12} /> Xóa ảnh
+                        <X size={12} /> {t('folder.removeImage')}
                       </button>
                     </div>
                   ) : (
-                    <span><ClipboardPaste size={14} /> Click vào đây rồi nhấn Ctrl+V để dán hình ảnh</span>
+                    <span><ClipboardPaste size={14} /> {t('folder.pastePrompt')}</span>
                   )}
                 </div>
                 {pasteError && <p style={{ color: 'var(--danger)', fontSize: '0.8rem', marginTop: 4 }}>{pasteError}</p>}
               </div>
 
               <div className="form-group">
-                <label>Các câu ví dụ</label>
+                <label>{t('folder.fieldExamples')}</label>
                 {form.examples.map((ex, i) => (
                   <div key={i} className={styles.exampleInputRow}>
                     <input
                       className="form-control"
                       value={ex}
                       onChange={e => updateExample(i, e.target.value)}
-                      placeholder={`Câu ví dụ ${i + 1}...`}
+                      placeholder={t('folder.examplePlaceholder', { index: i + 1 })}
                     />
                     {form.examples.length > 1 && (
                       <button type="button" className="btn-danger" style={{ padding: '12px 14px', flexShrink: 0 }} onClick={() => removeExample(i)}>
@@ -453,14 +455,14 @@ export default function FolderPage() {
                   </div>
                 ))}
                 <button type="button" className="btn-secondary" style={{ marginTop: 4, alignSelf: 'flex-start' }} onClick={addExample}>
-                  <Plus size={14} /> Thêm ví dụ
+                  <Plus size={14} /> {t('folder.addExample')}
                 </button>
               </div>
 
               <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: 8 }}>
-                <button type="button" className="btn-secondary" onClick={() => setShowModal(false)}>Hủy</button>
+                <button type="button" className="btn-secondary" onClick={() => setShowModal(false)}>{t('folder.cancel')}</button>
                 <button type="submit" className="btn-primary" disabled={submitting}>
-                  {submitting ? 'Đang lưu...' : (editingWord ? 'Cập nhật' : 'Thêm từ')}
+                  {submitting ? t('folder.saving') : (editingWord ? t('folder.update') : t('folder.save'))}
                 </button>
               </div>
             </form>
@@ -474,17 +476,14 @@ export default function FolderPage() {
             <div className="confirm-icon">
               <Trash2 size={24} />
             </div>
-            <h2>Xóa từ vựng</h2>
-            <p>
-              Bạn đang xóa từ <strong>{deleteTarget.word}</strong> khỏi thư mục này.
-              Hành động này sẽ xóa vĩnh viễn khỏi danh sách từ vựng.
-            </p>
+            <h2>{t('folder.deleteTitle')}</h2>
+            <p dangerouslySetInnerHTML={{ __html: t('folder.deleteText', { word: deleteTarget.word }) }} />
             <div className="confirm-actions">
               <button type="button" className="btn-secondary" onClick={() => setDeleteTarget(null)}>
-                Hủy
+                {t('common.cancel')}
               </button>
               <button type="button" className="btn-danger" onClick={confirmDeleteWord}>
-                Xóa từ vựng
+                {t('folder.deleteWord')}
               </button>
             </div>
           </div>
