@@ -1,36 +1,130 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VocabVault
 
-## Getting Started
+VocabVault is a personal vocabulary management web application designed to help users:
 
-First, run the development server:
+- Create and organize vocabulary folders
+- Add new words with meanings, examples, parts of speech, and image references
+- Review vocabulary using flashcards
+- Practice incorrect answers and random review sessions
+- Track learning progress by folder
+
+The app is built with Next.js, MongoDB, and Mongoose.
+
+## Features
+
+- Manage vocabulary folders
+- Add, edit, and delete vocabulary entries
+- Paste images directly into the form from the clipboard
+- Study using flashcards
+- Review all words or only incorrect ones
+- Modern, user-friendly interface
+
+## Tech Stack
+
+- Next.js 16
+- React 19
+- MongoDB
+- Mongoose
+- Docker / Docker Compose
+
+## Project Structure
+
+- `src/app` : application UI and API routes
+- `src/models` : MongoDB schemas
+- `src/lib` : database connection logic
+- `src/components` : reusable UI components
+- `src/types` : TypeScript type definitions
+
+## Environment Variables
+
+Create a `.env` file based on `.env.example`:
+
+```env
+MONGODB_URI=mongodb://localhost:27017/my-vocabulary-app
+```
+
+### Variable explanation
+
+- `MONGODB_URI` : MongoDB connection string
+  - Local development: `mongodb://localhost:27017/my-vocabulary-app`
+  - Inside Docker network: `mongodb://mongo:27017/my-vocabulary-app`
+
+When running with Docker Compose, the app environment variables are configured automatically in `docker-compose.yml`.
+
+## Running the app locally
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create the environment file:
+
+```bash
+cp .env.example .env
+```
+
+3. Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Open the app in your browser:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Running with Docker Compose
 
-## Learn More
+1. Make sure Docker and Docker Compose are installed.
 
-To learn more about Next.js, take a look at the following resources:
+2. From the project root, run:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+docker compose up -d --build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. Open the app in your browser:
 
-## Deploy on Vercel
+```text
+http://localhost:3000
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4. MongoDB will be available at:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+localhost:27017
+```
+
+### MongoDB Docker configuration
+
+- Host port: `27017`
+- Container port: `27017`
+- Default database: `my-vocabulary-app`
+
+## MongoDB
+
+When the MongoDB container starts for the first time, the database `my-vocabulary-app` is created automatically via `MONGO_INITDB_DATABASE`. You do not need to create the database manually beforehand.
+
+## Available Scripts
+
+```bash
+npm run dev
+npm run build
+npm run start
+npm run lint
+```
+
+## Notes
+- To stop the containers:
+
+```bash
+docker compose down
+```
+
+## License
+
+This project is intended for learning and personal development purposes.
