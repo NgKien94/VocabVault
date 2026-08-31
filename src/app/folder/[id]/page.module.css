@@ -7,7 +7,7 @@
 .header {
   padding: 20px 0;
   border-bottom: 1px solid var(--border-glass);
-  background: rgba(10, 10, 26, 0.85);
+  background: var(--header-bg);
   backdrop-filter: blur(20px);
   position: sticky;
   top: 0;
@@ -157,7 +157,7 @@
 }
 
 .flashcardFront {
-  background: linear-gradient(135deg, rgba(20, 20, 40, 0.9) 0%, rgba(31, 28, 52, 0.92) 100%);
+  background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-card-strong) 100%);
   align-items: center;
   justify-content: center;
   gap: 12px;

@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable @next/next/no-img-element */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
@@ -132,9 +133,7 @@ export default function FolderPage() {
   };
 
   const addExample = () => setForm(f => ({ ...f, examples: [...f.examples, ''] }));
-  
   const removeExample = (i: number) => setForm(f => ({ ...f, examples: f.examples.filter((_, idx) => idx !== i) }));
-  
   const updateExample = (i: number, val: string) =>
     setForm(f => ({ ...f, examples: f.examples.map((e, idx) => idx === i ? val : e) }));
 
@@ -194,7 +193,7 @@ export default function FolderPage() {
         showToast('Đã thêm từ vựng mới!', 'success');
       }
       setShowModal(false);
-      fetchData();
+      void fetchData();
     } catch {
       showToast('Lỗi khi lưu từ vựng', 'error');
     } finally {
@@ -214,12 +213,14 @@ export default function FolderPage() {
   const incorrectCount = words.filter(w => w.isIncorrect).length;
   const selectedPartOfSpeech = POS_OPTIONS.find(option => option.value === form.partOfSpeech) ?? POS_OPTIONS[0];
 
-  if (loading) return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', flexDirection: 'column', gap: 16 }}>
-      <div className="loading-spinner" />
-      <p style={{ color: 'var(--text-muted)' }}>Đang tải từ vựng...</p>
-    </div>
-  );
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', flexDirection: 'column', gap: 16 }}>
+        <div className="loading-spinner" />
+        <p style={{ color: 'var(--text-muted)' }}>Đang tải từ vựng...</p>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.page}>
@@ -243,7 +244,7 @@ export default function FolderPage() {
                   </Link>
                   {incorrectCount > 0 && (
                     <Link href={`/review/${id}?mode=incorrect`} className={styles.btnIncorrect}>
-                      <Sparkles size={16} /> Ôn tập từ sai ({incorrectCount})
+                      <Sparkles size={16} /> Ôn từ sai ({incorrectCount})
                     </Link>
                   )}
                 </>
@@ -281,9 +282,10 @@ export default function FolderPage() {
                   onClick={() => toggleFlip(word._id)}
                 >
                   <div className={styles.flashcardInner}>
-                    {/* Front */}
                     <div className={styles.flashcardFront}>
-                      {word.isIncorrect && <span className={styles.incorrectDot} title="Từ này trả lời sai lần trước!">!</span>}
+                      {word.isIncorrect && (
+                        <span className={styles.incorrectDot} title="Từ này trả lời sai lần trước!">!</span>
+                      )}
                       <div className={styles.wordText}>{word.word}</div>
                       <p className={styles.flipHint}>Bấm để xem nghĩa</p>
                       <div className={styles.cardActions} onClick={(e) => e.stopPropagation()}>
@@ -296,7 +298,6 @@ export default function FolderPage() {
                       </div>
                     </div>
                     
-                    {/* Back */}
                     <div className={styles.flashcardBack}>
                       <div className={styles.cardBackTop}>
                         <span className={`badge badge-${word.partOfSpeech}`}>{word.partOfSpeech}</span>
@@ -305,7 +306,6 @@ export default function FolderPage() {
 
                       {word.image && (
                         <div className={styles.wordImg}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={word.image} alt={word.word} />
                         </div>
                       )}
@@ -338,15 +338,14 @@ export default function FolderPage() {
         )}
       </main>
 
-      {/* Word Form Modal */}
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <h2>{editingWord ? 'Chỉnh sửa từ vựng' : 'Thêm từ vựng mới'}</h2>
+            <h2>{editingWord ? 'Chỉnh sửa từ' : 'Thêm từ mới'}</h2>
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div className={styles.formRow}>
                 <div className="form-group" style={{ flex: 2 }}>
-                  <label>Từ gốc *</label>
+                  <label>Từ vựng *</label>
                   <input 
                     className="form-control" 
                     value={form.word} 
@@ -357,7 +356,7 @@ export default function FolderPage() {
                   />
                 </div>
                 <div className="form-group" style={{ flex: 1 }}>
-                  <label>Từ loại *</label>
+                  <label>Loại từ *</label>
                   <div ref={posMenuRef} className={styles.partOfSpeechSelectWrap}>
                     <button
                       type="button"
@@ -371,7 +370,7 @@ export default function FolderPage() {
                     </button>
 
                     {isPosMenuOpen && (
-                      <div className={styles.posDropdown} role="listbox" aria-label="Chọn từ loại">
+                      <div className={styles.posDropdown} role="listbox" aria-label="Chọn loại từ">
                         {POS_OPTIONS.map(option => (
                           <button
                             key={option.value}
@@ -394,7 +393,7 @@ export default function FolderPage() {
               </div>
 
               <div className="form-group">
-                <label>Nghĩa Tiếng Việt *</label>
+                <label>Nghĩa tiếng Việt *</label>
                 <input 
                   className="form-control" 
                   value={form.meaning} 
@@ -424,7 +423,6 @@ export default function FolderPage() {
                 >
                   {form.imageUrl && form.imageUrl.startsWith('data:') ? (
                     <div className={styles.previewImageContainer}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={form.imageUrl} alt="preview" className={styles.previewImage} />
                       <button type="button" className={styles.removeImageBtn} onClick={() => setForm(f => ({ ...f, imageUrl: '' }))}>
                         <X size={12} /> Xóa ảnh

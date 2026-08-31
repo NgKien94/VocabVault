@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, FolderArchive, FolderOpen, FolderPlus, PencilLine, Trash2, XCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, FolderArchive, FolderOpen, FolderPlus, PencilLine, Settings, Trash2, XCircle } from 'lucide-react';
 import { IFolder } from '@/types';
 import styles from './page.module.css';
 
@@ -122,7 +122,7 @@ export default function HomePage() {
         showToast('Đã tạo thư mục mới thành công!', 'success');
       }
       setShowModal(false);
-      fetchFolders();
+      void fetchFolders();
     } catch {
       showToast('Có lỗi xảy ra, vui lòng thử lại', 'error');
     } finally {
@@ -138,19 +138,24 @@ export default function HomePage() {
             <div className={styles.logo}>
               <div>
                 <h1 className={styles.logoTitle}>VocabVault</h1>
-                <p className={styles.logoSub}>Sổ tay từ vựng thông minh của bạn</p>
+                <p className={styles.logoSub}>Ghi chú từ vựng thông minh</p>
               </div>
             </div>
-            <button className="btn-primary" onClick={openCreate}>
-              <FolderPlus size={16} /> Thư mục mới
-            </button>
+            <div className={styles.headerActions}>
+              <button className="btn-primary" onClick={openCreate}>
+                <FolderPlus size={16} /> Tạo thư mục
+              </button>
+              <Link href="/settings" className={styles.settingsButton} aria-label="Mở cài đặt">
+                <Settings size={18} />
+              </Link>
+            </div>
           </div>
         </div>
       </header>
 
       <main className="container">
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>Thư mục từ vựng của tôi</h2>
+          <h2 className={styles.sectionTitle}>Thư mục của tôi</h2>
           <p className={styles.sectionSub}>{folders.length} thư mục</p>
         </div>
 
@@ -163,7 +168,7 @@ export default function HomePage() {
           <div className={styles.emptyState}>
             <div className={styles.emptyIcon}><FolderArchive size={56} /></div>
             <h3>Chưa có thư mục nào</h3>
-            <p>Hãy tạo thư mục đầu tiên để bắt đầu thêm từ vựng!</p>
+            <p>Hãy tạo folder đầu tiên để bắt đầu học từ vựng.</p>
             <button className="btn-primary" onClick={openCreate}>
               <FolderPlus size={16} /> Tạo thư mục
             </button>
@@ -175,7 +180,7 @@ export default function HomePage() {
                 <div className={styles.cardTop}>
                   <div className={styles.cardIcon}><FolderOpen size={28} /></div>
                   <div className={styles.cardActions}>
-                    <button className={styles.iconBtn} onClick={(e) => openEdit(e, folder)} title="Chỉnh sửa">
+                    <button className={styles.iconBtn} onClick={(e) => openEdit(e, folder)} title="Sửa">
                       <PencilLine size={14} />
                     </button>
                     <button className={styles.iconBtnDanger} onClick={(e) => handleDeleteClick(e, folder)} title="Xóa">
@@ -187,12 +192,12 @@ export default function HomePage() {
                 <div className={styles.cardStats}>
                   <span className={styles.stat}>
                     <span className={styles.statNum}>{wordCounts[folder._id] ?? '0'}</span>
-                    <span className={styles.statLabel}>từ vựng</span>
+                    <span className={styles.statLabel}>từ</span>
                   </span>
                   {(incorrectCounts[folder._id] ?? 0) > 0 && (
                     <span className={`${styles.stat} ${styles.statIncorrect}`}>
                       <span className={styles.statNum}>{incorrectCounts[folder._id]}</span>
-                      <span className={styles.statLabel}>cần ôn lại</span>
+                      <span className={styles.statLabel}>cần ôn</span>
                     </span>
                   )}
                 </div>
@@ -206,7 +211,7 @@ export default function HomePage() {
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <h2>{editingFolder ? 'Chỉnh sửa thư mục' : 'Tạo thư mục mới'}</h2>
+            <h2>{editingFolder ? 'Sửa thư mục' : 'Tạo thư mục mới'}</h2>
             <form onSubmit={handleSubmit}>
               <div className="form-group" style={{ marginBottom: 24 }}>
                 <label>Tên thư mục</label>
@@ -222,7 +227,7 @@ export default function HomePage() {
               <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
                 <button type="button" className="btn-secondary" onClick={() => setShowModal(false)}>Hủy</button>
                 <button type="submit" className="btn-primary" disabled={submitting || !folderName.trim()}>
-                  {submitting ? 'Đang lưu...' : (editingFolder ? 'Cập nhật' : 'Tạo mới')}
+                  {submitting ? '...' : (editingFolder ? 'Cập nhật' : 'Tạo')}
                 </button>
               </div>
             </form>
@@ -237,11 +242,7 @@ export default function HomePage() {
               <Trash2 size={24} />
             </div>
             <h2>Xóa thư mục</h2>
-            <p>
-              Bạn đang xóa thư mục <strong>{deleteTarget.name}</strong>.
-              Tất cả từ vựng bên trong sẽ bị xóa vĩnh viễn.
-              Hành động này không thể hoàn tác.
-            </p>
+            <p>Bạn đang xóa thư mục <strong>{deleteTarget.name}</strong>. Tất cả từ vựng bên trong sẽ bị xóa vĩnh viễn.</p>
             <div className="confirm-actions">
               <button type="button" className="btn-secondary" onClick={() => setDeleteTarget(null)}>
                 Hủy

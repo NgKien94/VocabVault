@@ -11,7 +11,7 @@
   gap: 20px;
   padding: 16px 24px;
   border-bottom: 1px solid var(--border-glass);
-  background: rgba(10, 10, 26, 0.9);
+  background: var(--header-bg);
   backdrop-filter: blur(20px);
   position: sticky;
   top: 0;
@@ -125,7 +125,7 @@
 }
 
 .resultCard {
-  background: #14142a;
+  background: var(--panel-elevated);
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-xl);
   padding: 40px;
