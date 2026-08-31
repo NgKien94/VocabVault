@@ -1,0 +1,265 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
+import { useParams, useSearchParams } from 'next/navigation';
+import { AlertTriangle, BookOpenCheck, CheckCircle2, CirclePlay, RefreshCcw, Sparkles, Target, Trophy, X } from 'lucide-react';
+import { IWord } from '@/types';
+import MultipleChoice from '@/components/MultipleChoice';
+import FlashcardReview from '@/components/FlashcardReview';
+import Matching from '@/components/Matching';
+import styles from './page.module.css';
+
+type ReviewType = 'multiple-choice' | 'flashcard' | 'matching';
+
+interface SessionResult {
+  wordId: string;
+  word: string;
+  correct: boolean;
+}
+
+function pickRandomType(words: IWord[]): ReviewType {
+  const types: ReviewType[] = ['multiple-choice', 'flashcard'];
+  if (words.length >= 4) {
+    types.push('matching');
+  }
+  return types[Math.floor(Math.random() * types.length)];
+}
+
+export default function ReviewPage() {
+  const params = useParams();
+  const searchParams = useSearchParams();
+  const folderId = params.folderId as string;
+  const mode = (searchParams.get('mode') || 'all') as 'all' | 'incorrect';
+
+  const [words, setWords] = useState<IWord[]>([]);
+  const [allWords, setAllWords] = useState<IWord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [queue, setQueue] = useState<IWord[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [reviewType, setReviewType] = useState<ReviewType>('flashcard');
+  const [results, setResults] = useState<SessionResult[]>([]);
+  const [finished, setFinished] = useState(false);
+  const [matchGroup, setMatchGroup] = useState<IWord[]>([]);
+
+  const setupReviewQueue = useCallback((nextQueue: IWord[]) => {
+    const type = pickRandomType(nextQueue);
+    setReviewType(type);
+    if (type === 'matching') {
+      setMatchGroup(nextQueue.slice(0, Math.min(4, nextQueue.length)).sort(() => Math.random() - 0.5));
+    } else {
+      setMatchGroup([]);
+    }
+  }, []);
+
+  const fetchWords = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [targetRes, allRes] = await Promise.all([
+        fetch(`/api/words?folderId=${folderId}${mode === 'incorrect' ? '&mode=incorrect' : ''}`),
+        fetch('/api/words'),
+      ]);
+      const targetWords: IWord[] = await targetRes.json();
+      const allWordsData: IWord[] = await allRes.json();
+      setWords(targetWords);
+      setAllWords(allWordsData);
+
+      const shuffled = [...targetWords].sort(() => Math.random() - 0.5);
+      setQueue(shuffled);
+      setupReviewQueue(shuffled);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }, [folderId, mode, setupReviewQueue]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchWords();
+  }, [fetchWords]);
+
+  const updateWordStatus = async (wordId: string, isIncorrect: boolean) => {
+    try {
+      await fetch(`/api/words/${wordId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isIncorrect }),
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleAnswer = async (wordId: string, correct: boolean) => {
+    const word = queue[currentIndex];
+    setResults(prev => [...prev, { wordId, word: word.word, correct }]);
+
+    if (!correct) {
+      await updateWordStatus(wordId, true);
+    } else if (mode === 'incorrect' && correct) {
+      await updateWordStatus(wordId, false);
+    }
+
+    goNext();
+  };
+
+  const handleMatchResult = async (matchResults: { wordId: string; correct: boolean }[]) => {
+    const newResults: SessionResult[] = [];
+    for (const r of matchResults) {
+      const w = matchGroup.find(item => item._id === r.wordId);
+      newResults.push({ wordId: r.wordId, word: w?.word || '', correct: r.correct });
+
+      if (!r.correct) {
+        await updateWordStatus(r.wordId, true);
+      } else if (mode === 'incorrect' && r.correct) {
+        await updateWordStatus(r.wordId, false);
+      }
+    }
+    setResults(prev => [...prev, ...newResults]);
+
+    const newIndex = currentIndex + matchGroup.length;
+    if (newIndex >= queue.length) {
+      setFinished(true);
+    } else {
+      setCurrentIndex(newIndex);
+      const remaining = queue.slice(newIndex);
+      setupReviewQueue(remaining);
+    }
+  };
+
+  const goNext = () => {
+    const nextIndex = currentIndex + 1;
+    if (nextIndex >= queue.length) {
+      setFinished(true);
+    } else {
+      setCurrentIndex(nextIndex);
+      const remaining = queue.slice(nextIndex);
+      setupReviewQueue(remaining);
+    }
+  };
+
+  if (loading) return (
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', flexDirection: 'column', gap: 16 }}>
+      <div className="loading-spinner" />
+      <p style={{ color: 'var(--text-muted)' }}>Đang chuẩn bị phiên ôn tập...</p>
+    </div>
+  );
+
+  if (words.length < 4 && mode === 'all') {
+    return (
+      <div className={styles.errorPage}>
+        <div className={styles.errorIcon}><AlertTriangle size={48} /></div>
+        <h2>Không đủ từ vựng</h2>
+        <p>Bạn cần thêm ít nhất 4 từ vựng trong thư mục này để có thể thực hành.</p>
+        <Link href={`/folder/${folderId}`} className="btn-primary">Quay lại thư mục</Link>
+      </div>
+    );
+  }
+
+  if (words.length === 0 && mode === 'incorrect') {
+    return (
+      <div className={styles.errorPage}>
+        <div className={styles.errorIcon}><CheckCircle2 size={48} /></div>
+        <h2>Chúc mừng!</h2>
+        <p>Thư mục này hiện không có từ nào bị sai.</p>
+        <Link href={`/folder/${folderId}`} className="btn-primary">Quay lại</Link>
+      </div>
+    );
+  }
+
+  if (finished) {
+    const correct = results.filter(r => r.correct).length;
+    const total = results.length;
+    const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+    
+    return (
+      <div className={styles.resultPage}>
+        <div className={styles.resultCard}>
+          <div className={styles.resultEmoji}>{pct >= 80 ? <Trophy size={52} /> : pct >= 50 ? <Target size={52} /> : <BookOpenCheck size={52} />}</div>
+          <h2 className={styles.resultTitle}>Hoàn thành ôn tập!</h2>
+          <div className={styles.scoreCard}>
+            <span className={styles.scoreNum}>{pct}%</span>
+            <span className={styles.scoreLabel}>Chính xác</span>
+          </div>
+          <div className={styles.scoreSub}>Đúng {correct} / {total} câu</div>
+          
+          <div className={styles.resultList}>
+            {results.map((r, i) => (
+              <div key={i} className={`${styles.resultItem} ${r.correct ? styles.resultCorrect : styles.resultWrong}`}>
+                <span>{r.correct ? <CheckCircle2 size={16} /> : <X size={16} />}</span>
+                <span>{r.word}</span>
+              </div>
+            ))}
+          </div>
+          
+          <div className={styles.resultActions}>
+            <Link href={`/folder/${folderId}`} className="btn-secondary">Về thư mục</Link>
+            <button className="btn-primary" onClick={() => {
+              setFinished(false);
+              setResults([]);
+              setCurrentIndex(0);
+              const shuffled = [...words].sort(() => Math.random() - 0.5);
+              setQueue(shuffled);
+              setupReviewQueue(shuffled);
+            }}>
+              <RefreshCcw size={16} /> Ôn tập lại
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const currentWord = queue[currentIndex];
+  const progress = queue.length > 0 ? Math.round((currentIndex / queue.length) * 100) : 0;
+
+  return (
+    <div className={styles.page}>
+      {/* Top Bar */}
+      <div className={styles.topBar}>
+        <Link href={`/folder/${folderId}`} className={styles.exitBtn}><X size={15} /> Thoát</Link>
+        <div className={styles.progressWrapper}>
+          <div className={styles.progressBar}>
+            <div className={styles.progressFill} style={{ width: `${progress}%` }} />
+          </div>
+          <span className={styles.progressText}>{currentIndex} / {queue.length}</span>
+        </div>
+        <div className={styles.modeTag}>{mode === 'incorrect' ? <><Sparkles size={14} /> Ôn từ sai</> : <><CirclePlay size={14} /> Thực hành</>}</div>
+      </div>
+
+      <main className={styles.main}>
+        <div className={styles.typeLabel}>
+          {reviewType === 'multiple-choice' && <><Target size={14} /> Trắc nghiệm</>}
+          {reviewType === 'flashcard' && <><BookOpenCheck size={14} /> Flashcard (Thẻ ghi nhớ)</>}
+          {reviewType === 'matching' && <><Sparkles size={14} /> Matching (Nối từ)</>}
+        </div>
+
+        {reviewType === 'multiple-choice' && currentWord && (
+          <MultipleChoice
+            key={`mc-${currentWord._id}`}
+            word={currentWord}
+            allWords={allWords}
+            onAnswer={handleAnswer}
+          />
+        )}
+
+        {reviewType === 'flashcard' && currentWord && (
+          <FlashcardReview
+            key={`fc-${currentWord._id}`}
+            word={currentWord}
+            onAnswer={handleAnswer}
+          />
+        )}
+
+        {reviewType === 'matching' && matchGroup.length > 0 && (
+          <Matching
+            key={`match-${currentIndex}`}
+            words={matchGroup}
+            onComplete={handleMatchResult}
+          />
+        )}
+      </main>
+    </div>
+  );
+}
