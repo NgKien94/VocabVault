@@ -50,7 +50,7 @@
     "toastDeleteError": "删除文件夹失败",
     "toastSaveError": "出现错误，请重试",
     "confirmDeleteTitle": "删除文件夹",
-    "confirmDeleteText": "你正在删除文件夹 <strong>{name}</strong>。其中的所有词汇都将被永久删除。",
+    "confirmDeleteText": "你正在删除文件夹 {name}。其中的所有词汇都将被永久删除。",
     "deleteFolder": "删除文件夹"
   },
   "folder": {
@@ -90,7 +90,7 @@
     "toastSaveError": "保存词汇时出错",
     "toastLoadError": "加载词汇数据时出错。",
     "deleteTitle": "删除词汇",
-    "deleteText": "你正在删除词汇 <strong>{word}</strong>。此操作将永久删除。",
+    "deleteText": "你正在删除词汇 {word}。此操作将永久删除。",
     "deleteWord": "删除词汇",
     "wordPlaceholder": "例如：serendipity",
     "meaningPlaceholder": "例如：偶然发现的幸运",

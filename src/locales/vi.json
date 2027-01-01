@@ -50,7 +50,7 @@
     "toastDeleteError": "Lỗi khi xóa thư mục",
     "toastSaveError": "Có lỗi xảy ra, vui lòng thử lại",
     "confirmDeleteTitle": "Xóa thư mục",
-    "confirmDeleteText": "Bạn đang xóa thư mục <strong>{name}</strong>. Tất cả từ vựng bên trong sẽ bị xóa vĩnh viễn.",
+    "confirmDeleteText": "Bạn đang xóa thư mục {name}. Tất cả từ vựng bên trong sẽ bị xóa vĩnh viễn.",
     "deleteFolder": "Xóa thư mục"
   },
   "folder": {
@@ -90,7 +90,7 @@
     "toastSaveError": "Lỗi khi lưu từ vựng",
     "toastLoadError": "Lỗi khi tải dữ liệu từ vựng.",
     "deleteTitle": "Xóa từ vựng",
-    "deleteText": "Bạn đang xóa từ <strong>{word}</strong> khỏi thư mục này. Hành động này sẽ xóa vĩnh viễn khỏi danh sách từ vựng.",
+    "deleteText": "Bạn đang xóa từ {word} khỏi thư mục này. Hành động này sẽ xóa vĩnh viễn khỏi danh sách từ vựng.",
     "deleteWord": "Xóa từ vựng",
     "wordPlaceholder": "Ví dụ: serendipity",
     "meaningPlaceholder": "Ví dụ: sự tình cờ may mắn",
