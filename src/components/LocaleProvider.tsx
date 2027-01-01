@@ -23,8 +23,14 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.setAttribute('data-locale', locale);
-    window.localStorage.setItem('vocabvault-locale', locale);
   }, [locale]);
+
+  // Persist only on an explicit choice: writing from an effect would store the
+  // default locale on mount, before the saved one has been applied.
+  const setLocale = useCallback((nextLocale: Locale) => {
+    window.localStorage.setItem('vocabvault-locale', nextLocale);
+    setLocaleState(nextLocale);
+  }, []);
 
   const t = useCallback(
     (key: string) => resolveMessage(locale, key),
@@ -33,9 +39,9 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<LocaleContextValue>(() => ({
     locale,
-    setLocale: setLocaleState,
+    setLocale,
     t,
-  }), [locale, t]);
+  }), [locale, setLocale, t]);
 
   return (
     <LocaleContext.Provider value={value}>
