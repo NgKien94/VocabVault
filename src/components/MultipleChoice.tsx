@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { useTranslation } from '@/components/LocaleProvider';
 import { IWord } from '@/types';
@@ -12,16 +12,11 @@ interface Props {
   onAnswer: (wordId: string, correct: boolean) => void;
 }
 
-const shuffleWithSeed = (items: string[], seed: string) => {
+// Fisher-Yates
+const shuffle = <T,>(items: T[]) => {
   const array = [...items];
-  let hash = 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  }
-
   for (let i = array.length - 1; i > 0; i -= 1) {
-    hash = (hash * 1664525 + 1013904223) >>> 0;
-    const j = hash % (i + 1);
+    const j = Math.floor(Math.random() * (i + 1));
     [array[i], array[j]] = [array[j], array[i]];
   }
 
@@ -33,20 +28,25 @@ export default function MultipleChoice({ word, allWords, onAnswer }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [answered, setAnswered] = useState(false);
 
-  const options = useMemo(() => {
+  // Shuffled once per mount; a number stands for a placeholder, translated at render.
+  const [choices] = useState<(string | number)[]>(() => {
     const distractors = allWords
       .filter(w => w.meaning !== word.meaning)
       .map(w => w.meaning);
 
-    const uniqueDistractors = shuffleWithSeed(Array.from(new Set(distractors)), word._id)
+    const uniqueDistractors: (string | number)[] = shuffle(Array.from(new Set(distractors)))
       .slice(0, 3);
 
     while (uniqueDistractors.length < 3) {
-      uniqueDistractors.push(t('quiz.fakeMeaning', { index: uniqueDistractors.length + 1 }));
+      uniqueDistractors.push(uniqueDistractors.length + 1);
     }
 
-    return shuffleWithSeed([...uniqueDistractors, word.meaning], `${word._id}-choices`);
-  }, [word, allWords, t]);
+    return shuffle([...uniqueDistractors, word.meaning]);
+  });
+
+  const options = choices.map(choice =>
+    typeof choice === 'number' ? t('quiz.fakeMeaning', { index: choice }) : choice
+  );
 
   const handleSelect = (option: string) => {
     if (answered) return;
