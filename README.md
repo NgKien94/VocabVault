@@ -41,15 +41,18 @@ Create a `.env` file based on `.env.example`:
 
 ```env
 MONGODB_URI=mongodb://localhost:27017/my-vocabulary-app
+MONGO_ROOT_USERNAME=admin
+MONGO_ROOT_PASSWORD=
 ```
 
 ### Variable explanation
 
 - `MONGODB_URI` : MongoDB connection string
   - Local development: `mongodb://localhost:27017/my-vocabulary-app`
-  - Inside Docker network: `mongodb://mongo:27017/my-vocabulary-app`
+  - MongoDB from Docker Compose: `mongodb://<username>:<password>@localhost:27017/my-vocabulary-app?authSource=admin`
+- `MONGO_ROOT_USERNAME`, `MONGO_ROOT_PASSWORD` : MongoDB account, required by Docker Compose. Both are inserted into the connection string as is, so avoid characters such as `@ : / ? # %`. `openssl rand -hex 24` produces a suitable password.
 
-When running with Docker Compose, the app environment variables are configured automatically in `docker-compose.yml`.
+When running with Docker Compose, the app's `MONGODB_URI` is built from these two variables in `docker-compose.yml`. Never commit your `.env` file.
 
 ## Running the app locally
 
@@ -81,27 +84,45 @@ http://localhost:3000
 
 1. Make sure Docker and Docker Compose are installed.
 
-2. From the project root, run:
+2. Create the environment file and set `MONGO_ROOT_PASSWORD` in it:
+
+```bash
+cp .env.example .env
+```
+
+3. From the project root, run:
 
 ```bash
 docker compose up -d --build
 ```
 
-3. Open the app in your browser:
+4. Open the app in your browser:
 
 ```text
 http://localhost:3000
 ```
 
-4. MongoDB will be available at:
+5. MongoDB will be available, with authentication, at:
 
 ```text
 localhost:27017
 ```
 
+The containers run a production build (`next build` / `next start`), so run `docker compose up -d --build` again after changing the code. For hot reload, start only the database with `docker compose up -d mongo`, set `MONGODB_URI` in `.env` to the authenticated address above, and run `npm run dev`.
+
+Both ports are bound to `127.0.0.1`, so the app and the database are reachable only from this machine. The API has no authentication; do not expose it to a network without adding access control.
+
+### Upgrading an existing database
+
+MongoDB creates the account from `.env` only when its data volume is empty. If you already have data from an earlier setup, create the account once after starting the containers, using the same values as in `.env`:
+
+```bash
+docker compose exec mongo mongosh admin --eval "db.createUser({user: 'admin', pwd: '<password>', roles: ['root']})"
+```
+
 ### MongoDB Docker configuration
 
-- Host port: `27017`
+- Host port: `127.0.0.1:27017`
 - Container port: `27017`
 - Default database: `my-vocabulary-app`
 
