@@ -1,6 +1,9 @@
 export interface IFolder {
   _id: string;
   name: string;
+  // Only returned by GET /api/folders.
+  wordCount?: number;
+  incorrectCount?: number;
   createdAt: string;
   updatedAt: string;
 }

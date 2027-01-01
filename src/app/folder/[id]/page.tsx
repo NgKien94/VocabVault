@@ -7,6 +7,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, BrainCircuit, CheckCircle2, ChevronDown, ClipboardPaste, NotebookPen, PencilLine, Plus, PlusCircle, Sparkles, Trash2, X, XCircle } from 'lucide-react';
 import { useTranslation } from '@/components/LocaleProvider';
 import { IFolder, IWord } from '@/types';
+import { compressImage, MAX_IMAGE_LENGTH } from '@/lib/image';
 import styles from './page.module.css';
 
 const DEFAULT_FORM = {
@@ -147,13 +148,17 @@ export default function FolderPage() {
         foundImage = true;
         const file = item.getAsFile();
         if (file) {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            setForm(f => ({ ...f, imageUrl: ev.target?.result as string }));
-            setPasteError('');
-            showToast(t('folder.pasteSuccess'), 'success');
-          };
-          reader.readAsDataURL(file);
+          compressImage(file)
+            .then(imageUrl => {
+              if (imageUrl.length > MAX_IMAGE_LENGTH) {
+                setPasteError(t('folder.imageTooLarge'));
+                return;
+              }
+              setForm(f => ({ ...f, imageUrl }));
+              setPasteError('');
+              showToast(t('folder.pasteSuccess'), 'success');
+            })
+            .catch(() => setPasteError(t('folder.pasteNoImage')));
           return;
         }
       }
@@ -179,21 +184,16 @@ export default function FolderPage() {
       folderId: id,
     };
     try {
-      if (editingWord) {
-        await fetch(`/api/words/${editingWord._id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        showToast(t('folder.toastUpdated'), 'success');
-      } else {
-        await fetch('/api/words', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        showToast(t('folder.toastSaved'), 'success');
+      const res = await fetch(editingWord ? `/api/words/${editingWord._id}` : '/api/words', {
+        method: editingWord ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        showToast(t(res.status === 413 ? 'folder.imageTooLarge' : 'folder.toastSaveError'), 'error');
+        return;
       }
+      showToast(t(editingWord ? 'folder.toastUpdated' : 'folder.toastSaved'), 'success');
       setShowModal(false);
       void fetchData();
     } catch {

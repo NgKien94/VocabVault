@@ -81,6 +81,7 @@
     "removeImage": "删除图片",
     "pastePrompt": "点击这里后按 Ctrl+V 粘贴图片",
     "pasteNoImage": "剪贴板中未发现图片。请先截图或复制图片。",
+    "imageTooLarge": "图片过大，请使用较小的图片。",
     "pasteSuccess": "已从剪贴板粘贴图片！",
     "toastRequired": "请填写所有必填字段",
     "toastSaved": "已添加新词汇！",
