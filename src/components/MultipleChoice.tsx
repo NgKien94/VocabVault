@@ -8,7 +8,7 @@ import styles from './MultipleChoice.module.css';
 
 interface Props {
   word: IWord;
-  allWords: IWord[];
+  allWords: Pick<IWord, 'meaning'>[];
   onAnswer: (wordId: string, correct: boolean) => void;
 }
 

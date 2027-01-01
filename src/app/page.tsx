@@ -17,8 +17,6 @@ export default function HomePage() {
   const [submitting, setSubmitting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
-  const [wordCounts, setWordCounts] = useState<Record<string, number>>({});
-  const [incorrectCounts, setIncorrectCounts] = useState<Record<string, number>>({});
 
   const showToast = useCallback((msgKey: string, type: 'success' | 'error') => {
     setToast({ msg: t(msgKey), type });
@@ -39,36 +37,10 @@ export default function HomePage() {
     }
   }, [ showToast]);
 
-  const fetchCounts = useCallback(async (folderList: IFolder[]) => {
-    const counts: Record<string, number> = {};
-    const incorrects: Record<string, number> = {};
-    await Promise.all(
-      folderList.map(async (f) => {
-        try {
-          const res = await fetch(`/api/words?folderId=${f._id}`);
-          const words = await res.json();
-          counts[f._id] = words.length;
-          incorrects[f._id] = words.filter((w: { isIncorrect: boolean }) => w.isIncorrect).length;
-        } catch (err) {
-          console.error(err);
-        }
-      })
-    );
-    setWordCounts(counts);
-    setIncorrectCounts(incorrects);
-  }, []);
-
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchFolders();
   }, [fetchFolders]);
-
-  useEffect(() => {
-    if (folders.length > 0) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      void fetchCounts(folders);
-    }
-  }, [folders, fetchCounts]);
 
   const openCreate = () => {
     setEditingFolder(null);
@@ -193,12 +165,12 @@ export default function HomePage() {
                 <h3 className={styles.cardName}>{folder.name}</h3>
                 <div className={styles.cardStats}>
                   <span className={styles.stat}>
-                    <span className={styles.statNum}>{wordCounts[folder._id] ?? '0'}</span>
+                    <span className={styles.statNum}>{folder.wordCount ?? 0}</span>
                     <span className={styles.statLabel}>{t('home.words')}</span>
                   </span>
-                  {(incorrectCounts[folder._id] ?? 0) > 0 && (
+                  {(folder.incorrectCount ?? 0) > 0 && (
                     <span className={`${styles.stat} ${styles.statIncorrect}`}>
-                      <span className={styles.statNum}>{incorrectCounts[folder._id]}</span>
+                      <span className={styles.statNum}>{folder.incorrectCount}</span>
                       <span className={styles.statLabel}>{t('home.needReview')}</span>
                     </span>
                   )}

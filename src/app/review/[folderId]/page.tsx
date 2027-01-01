@@ -35,7 +35,7 @@ export default function ReviewPage() {
   const { t } = useTranslation();
 
   const [words, setWords] = useState<IWord[]>([]);
-  const [allWords, setAllWords] = useState<IWord[]>([]);
+  const [allWords, setAllWords] = useState<Pick<IWord, 'meaning'>[]>([]);
   const [loading, setLoading] = useState(true);
   const [queue, setQueue] = useState<IWord[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -59,10 +59,10 @@ export default function ReviewPage() {
     try {
       const [targetRes, allRes] = await Promise.all([
         fetch(`/api/words?folderId=${folderId}${mode === 'incorrect' ? '&mode=incorrect' : ''}`),
-        fetch('/api/words'),
+        fetch('/api/words?fields=meaning'),
       ]);
       const targetWords: IWord[] = await targetRes.json();
-      const allWordsData: IWord[] = await allRes.json();
+      const allWordsData: Pick<IWord, 'meaning'>[] = await allRes.json();
       setWords(targetWords);
       setAllWords(allWordsData);
 

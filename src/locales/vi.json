@@ -81,6 +81,7 @@
     "removeImage": "Xóa ảnh",
     "pastePrompt": "Click vào đây rồi nhấn Ctrl+V để dán hình ảnh",
     "pasteNoImage": "Không tìm thấy hình ảnh trong clipboard. Hãy chụp hoặc copy một bức ảnh trước.",
+    "imageTooLarge": "Ảnh quá lớn, vui lòng chọn ảnh nhỏ hơn.",
     "pasteSuccess": "Đã dán ảnh từ clipboard!",
     "toastRequired": "Vui lòng điền đầy đủ các trường bắt buộc",
     "toastSaved": "Đã thêm từ vựng mới!",

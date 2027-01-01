@@ -81,6 +81,7 @@
     "removeImage": "画像を削除",
     "pastePrompt": "ここをクリックして Ctrl+V で画像を貼り付け",
     "pasteNoImage": "クリップボードに画像が見つかりません。先に画像を撮影またはコピーしてください。",
+    "imageTooLarge": "画像が大きすぎます。小さい画像を使ってください。",
     "pasteSuccess": "クリップボードから画像を貼り付けました！",
     "toastRequired": "必須項目をすべて入力してください",
     "toastSaved": "新しい単語を追加しました！",

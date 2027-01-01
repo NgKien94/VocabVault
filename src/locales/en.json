@@ -81,6 +81,7 @@
     "removeImage": "Remove image",
     "pastePrompt": "Click here then press Ctrl+V to paste an image",
     "pasteNoImage": "No image was found in the clipboard. Please capture or copy an image first.",
+    "imageTooLarge": "The image is too large. Please use a smaller one.",
     "pasteSuccess": "Image pasted from clipboard!",
     "toastRequired": "Please fill in all required fields",
     "toastSaved": "New word added!",
