@@ -50,7 +50,7 @@
     "toastDeleteError": "Error deleting folder",
     "toastSaveError": "Something went wrong, please try again",
     "confirmDeleteTitle": "Delete folder",
-    "confirmDeleteText": "You are deleting the folder <strong>{name}</strong>. All vocabulary inside will be permanently deleted.",
+    "confirmDeleteText": "You are deleting the folder {name}. All vocabulary inside will be permanently deleted.",
     "deleteFolder": "Delete folder"
   },
   "folder": {
@@ -90,7 +90,7 @@
     "toastSaveError": "Error saving vocabulary",
     "toastLoadError": "Error loading vocabulary data.",
     "deleteTitle": "Delete word",
-    "deleteText": "You are deleting the word <strong>{word}</strong> from this folder. This action cannot be undone.",
+    "deleteText": "You are deleting the word {word} from this folder. This action cannot be undone.",
     "deleteWord": "Delete word",
     "wordPlaceholder": "Example: serendipity",
     "meaningPlaceholder": "Example: a fortunate accidental discovery",

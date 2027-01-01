@@ -244,7 +244,11 @@ export default function HomePage() {
               <Trash2 size={24} />
             </div>
             <h2>{t('home.confirmDeleteTitle')}</h2>
-            <p dangerouslySetInnerHTML={{ __html: t('home.confirmDeleteText', { name: deleteTarget.name }) }} />
+            <p>
+              {t('home.confirmDeleteText').split('{name}')[0]}
+              <strong>{deleteTarget.name}</strong>
+              {t('home.confirmDeleteText').split('{name}')[1]}
+            </p>
             <div className="confirm-actions">
               <button type="button" className="btn-secondary" onClick={() => setDeleteTarget(null)}>
                 {t('common.cancel')}

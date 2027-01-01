@@ -50,7 +50,7 @@
     "toastDeleteError": "フォルダ削除中にエラーが発生しました",
     "toastSaveError": "エラーが発生しました。もう一度お試しください",
     "confirmDeleteTitle": "フォルダを削除",
-    "confirmDeleteText": "フォルダ <strong>{name}</strong> を削除しようとしています。中の語彙はすべて完全に削除されます。",
+    "confirmDeleteText": "フォルダ {name} を削除しようとしています。中の語彙はすべて完全に削除されます。",
     "deleteFolder": "フォルダを削除"
   },
   "folder": {
@@ -90,7 +90,7 @@
     "toastSaveError": "語彙の保存中にエラーが発生しました",
     "toastLoadError": "語彙データの読み込み中にエラーが発生しました。",
     "deleteTitle": "単語を削除",
-    "deleteText": "単語 <strong>{word}</strong> をこのフォルダから削除しようとしています。この操作は元に戻せません。",
+    "deleteText": "単語 {word} をこのフォルダから削除しようとしています。この操作は元に戻せません。",
     "deleteWord": "単語を削除",
     "wordPlaceholder": "例：serendipity",
     "meaningPlaceholder": "例：思いがけない幸運な発見",

@@ -477,7 +477,11 @@ export default function FolderPage() {
               <Trash2 size={24} />
             </div>
             <h2>{t('folder.deleteTitle')}</h2>
-            <p dangerouslySetInnerHTML={{ __html: t('folder.deleteText', { word: deleteTarget.word }) }} />
+            <p>
+              {t('folder.deleteText').split('{word}')[0]}
+              <strong>{deleteTarget.word}</strong>
+              {t('folder.deleteText').split('{word}')[1]}
+            </p>
             <div className="confirm-actions">
               <button type="button" className="btn-secondary" onClick={() => setDeleteTarget(null)}>
                 {t('common.cancel')}

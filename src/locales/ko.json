@@ -50,7 +50,7 @@
     "toastDeleteError": "폴더 삭제 중 오류가 발생했습니다",
     "toastSaveError": "오류가 발생했습니다. 다시 시도해 주세요",
     "confirmDeleteTitle": "폴더 삭제",
-    "confirmDeleteText": "폴더 <strong>{name}</strong>을(를) 삭제하려고 합니다. 내부의 모든 단어가 영구적으로 삭제됩니다.",
+    "confirmDeleteText": "폴더 {name}을(를) 삭제하려고 합니다. 내부의 모든 단어가 영구적으로 삭제됩니다.",
     "deleteFolder": "폴더 삭제"
   },
   "folder": {
@@ -90,7 +90,7 @@
     "toastSaveError": "어휘 저장 중 오류가 발생했습니다",
     "toastLoadError": "어휘 데이터를 불러오는 중 오류가 발생했습니다.",
     "deleteTitle": "단어 삭제",
-    "deleteText": "단어 <strong>{word}</strong>을(를) 이 폴더에서 삭제하려고 합니다. 이 작업은 영구적으로 삭제됩니다.",
+    "deleteText": "단어 {word}을(를) 이 폴더에서 삭제하려고 합니다. 이 작업은 영구적으로 삭제됩니다.",
     "deleteWord": "단어 삭제",
     "wordPlaceholder": "예: serendipity",
     "meaningPlaceholder": "예: 뜻밖의 우연한 행운",
