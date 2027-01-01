@@ -61,7 +61,10 @@ export default function Matching({ words, onComplete }: Props) {
     if (correct) {
       const newMatched = new Set(matched);
       newMatched.add(wordId);
-      const newResults = [...results, { wordId, correct: true }];
+      // Từ đã ghép sai trước đó giữ nguyên kết quả sai, không ghi thêm
+      const newResults = results.some(r => r.wordId === wordId)
+        ? results
+        : [...results, { wordId, correct: true }];
       setMatched(newMatched);
       setResults(newResults);
       setSelected(null);
