@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { AlertTriangle, BookOpenCheck, CheckCircle2, CirclePlay, RefreshCcw, Sparkles, Target, Trophy, X } from 'lucide-react';
 import { useTranslation } from '@/components/LocaleProvider';
+import { apiFetch } from '@/lib/apiFetch';
 import { IWord } from '@/types';
 import MultipleChoice from '@/components/MultipleChoice';
 import FlashcardReview from '@/components/FlashcardReview';
@@ -37,6 +38,8 @@ export default function ReviewPage() {
   const [words, setWords] = useState<IWord[]>([]);
   const [allWords, setAllWords] = useState<IWord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const [queue, setQueue] = useState<IWord[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [reviewType, setReviewType] = useState<ReviewType>('flashcard');
@@ -56,13 +59,12 @@ export default function ReviewPage() {
 
   const fetchWords = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
     try {
-      const [targetRes, allRes] = await Promise.all([
-        fetch(`/api/words?folderId=${folderId}${mode === 'incorrect' ? '&mode=incorrect' : ''}`),
-        fetch('/api/words'),
+      const [targetWords, allWordsData] = await Promise.all([
+        apiFetch<IWord[]>(`/api/words?folderId=${folderId}${mode === 'incorrect' ? '&mode=incorrect' : ''}`),
+        apiFetch<IWord[]>('/api/words'),
       ]);
-      const targetWords: IWord[] = await targetRes.json();
-      const allWordsData: IWord[] = await allRes.json();
       setWords(targetWords);
       setAllWords(allWordsData);
 
@@ -71,6 +73,7 @@ export default function ReviewPage() {
       setupReviewQueue(shuffled);
     } catch (err) {
       console.error(err);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -83,13 +86,15 @@ export default function ReviewPage() {
 
   const updateWordStatus = async (wordId: string, isIncorrect: boolean) => {
     try {
-      await fetch(`/api/words/${wordId}/status`, {
+      await apiFetch(`/api/words/${wordId}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isIncorrect }),
       });
     } catch (err) {
       console.error(err);
+      setSaveError(true);
+      setTimeout(() => setSaveError(false), 3000);
     }
   };
 
@@ -148,6 +153,22 @@ export default function ReviewPage() {
     </div>
   );
 
+  if (loadError) {
+    return (
+      <div className={styles.errorPage}>
+        <div className={styles.errorIcon}><AlertTriangle size={48} /></div>
+        <h2>{t('folder.toastLoadError')}</h2>
+        <Link href={`/folder/${folderId}`} className="btn-primary">{t('review.backToFolder')}</Link>
+      </div>
+    );
+  }
+
+  const saveErrorToast = saveError && (
+    <div className="toast-container">
+      <div className="toast error"><X size={16} /> {t('folder.toastSaveError')}</div>
+    </div>
+  );
+
   if (words.length < 4 && mode === 'all') {
     return (
       <div className={styles.errorPage}>
@@ -177,6 +198,7 @@ export default function ReviewPage() {
     
     return (
       <div className={styles.resultPage}>
+        {saveErrorToast}
         <div className={styles.resultCard}>
           <div className={styles.resultEmoji}>{pct >= 80 ? <Trophy size={52} /> : pct >= 50 ? <Target size={52} /> : <BookOpenCheck size={52} />}</div>
           <h2 className={styles.resultTitle}>{t('review.finished')}</h2>
@@ -261,6 +283,7 @@ export default function ReviewPage() {
           />
         )}
       </main>
+      {saveErrorToast}
     </div>
   );
 }

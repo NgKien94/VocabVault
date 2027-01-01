@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, FolderArchive, FolderOpen, FolderPlus, PencilLine, Settings, Trash2, XCircle } from 'lucide-react';
 import { useTranslation } from '@/components/LocaleProvider';
+import { apiFetch } from '@/lib/apiFetch';
 import { IFolder } from '@/types';
 import styles from './page.module.css';
 
@@ -28,9 +29,7 @@ export default function HomePage() {
   const fetchFolders = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/folders');
-      const data = await res.json();
-      setFolders(data);
+      setFolders(await apiFetch<IFolder[]>('/api/folders'));
     } catch (err) {
       console.error(err);
       showToast('home.toastFetchError', 'error');
@@ -45,18 +44,18 @@ export default function HomePage() {
     await Promise.all(
       folderList.map(async (f) => {
         try {
-          const res = await fetch(`/api/words?folderId=${f._id}`);
-          const words = await res.json();
+          const words = await apiFetch<{ isIncorrect: boolean }[]>(`/api/words?folderId=${f._id}`);
           counts[f._id] = words.length;
-          incorrects[f._id] = words.filter((w: { isIncorrect: boolean }) => w.isIncorrect).length;
+          incorrects[f._id] = words.filter((w) => w.isIncorrect).length;
         } catch (err) {
           console.error(err);
+          showToast('home.toastFetchError', 'error');
         }
       })
     );
     setWordCounts(counts);
     setIncorrectCounts(incorrects);
-  }, []);
+  }, [showToast]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -93,12 +92,11 @@ export default function HomePage() {
   const confirmDeleteFolder = async () => {
     if (!deleteTarget) return;
     try {
-      await fetch(`/api/folders/${deleteTarget.id}`, { method: 'DELETE' });
+      await apiFetch(`/api/folders/${deleteTarget.id}`, { method: 'DELETE' });
       setDeleteTarget(null);
       showToast('home.toastDelete', 'success');
       void fetchFolders();
     } catch {
-      setDeleteTarget(null);
       showToast('home.toastDeleteError', 'error');
     }
   };
@@ -109,14 +107,14 @@ export default function HomePage() {
     setSubmitting(true);
     try {
       if (editingFolder) {
-        await fetch(`/api/folders/${editingFolder._id}`, {
+        await apiFetch(`/api/folders/${editingFolder._id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: folderName }),
         });
         showToast('home.toastUpdate', 'success');
       } else {
-        await fetch('/api/folders', {
+        await apiFetch('/api/folders', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: folderName }),
