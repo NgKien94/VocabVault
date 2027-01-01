@@ -4,9 +4,11 @@ services:
     container_name: my-vocabulary-mongo
     restart: unless-stopped
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     environment:
       MONGO_INITDB_DATABASE: my-vocabulary-app
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?Set MONGO_ROOT_USERNAME in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}
     volumes:
       - mongodb_data:/data/db
 
@@ -19,13 +21,9 @@ services:
     depends_on:
       - mongo
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
-      NODE_ENV: development
-      MONGODB_URI: mongodb://mongo:27017/my-vocabulary-app
-    volumes:
-      - .:/app
-      - /app/node_modules
+      MONGODB_URI: mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongo:27017/my-vocabulary-app?authSource=admin
 
 volumes:
   mongodb_data:
