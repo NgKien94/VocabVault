@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, BrainCircuit, CheckCircle2, ChevronDown, ClipboardPaste, NotebookPen, PencilLine, Plus, PlusCircle, Sparkles, Trash2, X, XCircle } from 'lucide-react';
 import { useTranslation } from '@/components/LocaleProvider';
+import { apiFetch, ApiError } from '@/lib/apiFetch';
 import { IFolder, IWord } from '@/types';
 import styles from './page.module.css';
 
@@ -57,18 +58,20 @@ export default function FolderPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [folderRes, wordsRes] = await Promise.all([
-        fetch(`/api/folders/${id}`),
-        fetch(`/api/words?folderId=${id}`),
+      const [folderResult, wordsResult] = await Promise.allSettled([
+        apiFetch<IFolder>(`/api/folders/${id}`),
+        apiFetch<IWord[]>(`/api/words?folderId=${id}`),
       ]);
-      if (!folderRes.ok) {
-        router.push('/');
-        return;
+      if (folderResult.status === 'rejected') {
+        if (folderResult.reason instanceof ApiError) {
+          router.push('/');
+          return;
+        }
+        throw folderResult.reason;
       }
-      const folderData = await folderRes.json();
-      const wordsData = await wordsRes.json();
-      setFolder(folderData);
-      setWords(wordsData);
+      setFolder(folderResult.value);
+      if (wordsResult.status === 'rejected') throw wordsResult.reason;
+      setWords(wordsResult.value);
     } catch (err) {
       console.error(err);
       showToast(t('folder.toastLoadError'), 'error');
@@ -124,12 +127,11 @@ export default function FolderPage() {
   const confirmDeleteWord = async () => {
     if (!deleteTarget) return;
     try {
-      await fetch(`/api/words/${deleteTarget.id}`, { method: 'DELETE' });
+      await apiFetch(`/api/words/${deleteTarget.id}`, { method: 'DELETE' });
       setDeleteTarget(null);
       showToast(t('folder.toastDeleteSuccess'), 'success');
       void fetchData();
     } catch {
-      setDeleteTarget(null);
       showToast(t('folder.toastDeleteError'), 'error');
     }
   };
@@ -180,14 +182,14 @@ export default function FolderPage() {
     };
     try {
       if (editingWord) {
-        await fetch(`/api/words/${editingWord._id}`, {
+        await apiFetch(`/api/words/${editingWord._id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
         showToast(t('folder.toastUpdated'), 'success');
       } else {
-        await fetch('/api/words', {
+        await apiFetch('/api/words', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
